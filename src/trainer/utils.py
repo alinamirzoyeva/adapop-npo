@@ -78,7 +78,15 @@ def compute_dpo_loss(model, ref_model, win_inputs=None, lose_inputs=None, beta=1
             lose_ref_loss, _ = compute_batch_nll(ref_model, lose_inputs)
         lose_log_ratio = -(lose_loss - lose_ref_loss)
 
-    loss = -2 / beta * F.logsigmoid(beta * (win_log_ratio - lose_log_ratio)).mean()
+    log_ratio = win_log_ratio - lose_log_ratio
+    if torch.is_tensor(beta) and beta.ndim > 0:
+        if beta.shape != log_ratio.shape:
+            raise ValueError("Expected one beta per sequence in the batch")
+        beta = beta.to(log_ratio.device)
+        # Both the sigmoid and the normalization depend on the same example's beta.
+        loss = (-2 / beta * F.logsigmoid(beta * log_ratio)).mean()
+    else:
+        loss = -2 / beta * F.logsigmoid(beta * log_ratio).mean()
     return loss, (win_outputs, lose_outputs)
 
 

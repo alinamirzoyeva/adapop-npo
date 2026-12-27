@@ -3,7 +3,10 @@ defaults:
 
 handler: NPO
 method_args:
+  # A number for classic NPO, or "adapop" for per-answer beta from forget.pop_sum.
   beta: 0.1
+  beta_a: 58.7
+  beta_b: 0.796
   alpha: 1.0
   gamma: 1.0
   retain_loss_type: NLL
